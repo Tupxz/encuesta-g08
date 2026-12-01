@@ -30,8 +30,10 @@ Abra `index.html` con un editor de texto (Positron sirve) y, al inicio del `<scr
 
 ```js
 endpoint: "https://script.google.com/macros/s/…/exec",   // la URL del paso 2
-encuestadores: ["Santiago Tupaz Ramírez", "Nombre 2", "Nombre 3"],
+encuestadores: {santiago: "Santiago Tupaz Ramírez", ana: "Ana …", juan: "Juan …"},
 ```
+
+Cada integrante tiene su propio enlace, que termina en `?e=` más su clave: por ejemplo `https://SU-USUARIO.github.io/encuesta-g08/?e=santiago`. Las encuestas que entren por ese enlace quedan a nombre de ese encuestador (la persona encuestada no tiene que elegirlo). Si alguien entra sin `?e=`, la encuesta le pregunta al final quién lo invitó.
 
 Mientras `endpoint` esté vacío, la página funciona en **modo de prueba**: no envía nada.
 
@@ -46,7 +48,7 @@ Opción B — **Netlify Drop**: entre a app.netlify.com/drop y arrastre la carpe
 
 ## 5. Código QR
 
-En Chrome, abra la URL de la página → menú **Compartir → Crear código QR** → descargar. Péguelo donde lo vayan a mostrar.
+Cada integrante saca **su propio QR** con su enlace (`…/?e=su-clave`): en Chrome, abra ese enlace → menú **Compartir → Crear código QR** → descargar.
 
 ## 6. Probar antes de encuestar (obligatorio)
 
