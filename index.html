@@ -81,7 +81,10 @@ const CONFIG = {
   grupo: "G08",
   // Cada integrante comparte su propio enlace: .../?e=santiago  → la encuesta queda a su nombre.
   // Cambie o agregue integrantes aquí (clave corta sin tildes: nombre completo).
-  encuestadores: {santiago: "Santiago Tupaz Ramírez", integrante2: "Integrante 2", integrante3: "Integrante 3"},
+  encuestadores: {santiago: "Santiago Tupaz Ramírez", jero: "Jerónimo Martinez Giraldo", joseph: "Joseph Tomas López Ramírez",
+    valeria: "Valeria Mariam Pérez Gil",
+    // Enlaces viejos que ya se compartieron (?e=integrante1 / 2 / 3): siguen funcionando.
+    integrante1: "Jerónimo Martinez Giraldo", integrante2: "Joseph Tomas López Ramírez", integrante3: "Valeria Mariam Pérez Gil"},
   maxCanciones: 50, minCanciones: 30, declaradas: 30
 };
 
@@ -139,7 +142,7 @@ const PASOS = [
   ]},
   {t:"musica"},
   {t:"form", titulo:"Casi listo", sub:"Un par de datos sobre cómo llegó a esta encuesta.", q:[
-    ["encuestador","lista","¿Quién del grupo G08 le pidió responder?",Object.values(CONFIG.encuestadores),()=>!ENC],
+    ["encuestador","lista","¿Quién del grupo G08 le pidió responder?",[...new Set(Object.values(CONFIG.encuestadores)),"No sé / no recuerdo"],()=>!ENC],
     ["reclutamiento","uno","¿Cómo lo contactaron?",["Familiar de un integrante","Amigo o conocido","Compañero de estudio o trabajo","Referido por otra persona encuestada","En la universidad, sin conocernos","Por redes sociales o mensajería","Otro"]],
     ["observaciones","area","¿Algo que quiera comentarnos? (opcional)",{opcional:true}]
   ]},
