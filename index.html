@@ -88,6 +88,17 @@ const CONFIG = {
 const NIVEL = ["Ninguno","Primaria","Secundaria (bachillerato)","Técnico o tecnológico","Universitario","Posgrado"];
 const COMUNAS = ["1 Popular","2 Santa Cruz","3 Manrique","4 Aranjuez","5 Castilla","6 Doce de Octubre","7 Robledo","8 Villa Hermosa","9 Buenos Aires","10 La Candelaria","11 Laureles-Estadio","12 La América","13 San Javier","14 El Poblado","15 Guayabal","16 Belén","Corregimiento San Sebastián de Palmitas","Corregimiento San Cristóbal","Corregimiento Altavista","Corregimiento San Antonio de Prado","Corregimiento Santa Elena"];
 const ENC = (()=>{ try{ const k=new URLSearchParams(location.search).get("e"); return k&&CONFIG.encuestadores[k]?CONFIG.encuestadores[k]:""; }catch(e){ return ""; } })();
+// Universidades e instituciones de educación superior de Medellín y el Valle de Aburrá (orden alfabético; "Otra" al final).
+// La UNAL y la UdeA conservan el mismo texto de antes para que las respuestas viejas y las nuevas coincidan.
+const UNIVERSIDADES = ["Colegiatura Colombiana","Corporación Universitaria Americana","Corporación Universitaria Minuto de Dios (Uniminuto)",
+  "Corporación Universitaria Remington (Uniremington)","Fundación Universitaria Bellas Artes","Fundación Universitaria Católica del Norte","Fundación Universitaria CEIPA",
+  "Fundación Universitaria María Cano","Institución Universitaria Colegio Mayor de Antioquia","Institución Universitaria de Envigado (IUE)",
+  "Institución Universitaria Esumer","Institución Universitaria Pascual Bravo","Institución Universitaria Salazar y Herrera",
+  "Instituto Tecnológico Metropolitano (ITM)","Politécnico Colombiano Jaime Isaza Cadavid","Tecnológico de Antioquia",
+  "Unilasallista Corporación Universitaria","Universidad Autónoma Latinoamericana (Unaula)","Universidad CES",
+  "Universidad Católica Luis Amigó","Universidad Cooperativa de Colombia","Universidad de Antioquia","Universidad de Medellín",
+  "Universidad de San Buenaventura","Universidad EAFIT","Universidad EIA","Universidad Nacional de Colombia, sede Medellín",
+  "Universidad Pontificia Bolivariana (UPB)","Universidad Santo Tomás","SENA","Otra"];
 const MUNICIPIOS = ["Medellín","Bello","Itagüí","Envigado","Sabaneta","La Estrella","Caldas","Copacabana","Girardota","Barbosa","Otro"];
 
 /* Cada pregunta: [id, tipo, etiqueta, opciones|config, condición] */
@@ -108,7 +119,8 @@ const PASOS = [
     ["comuna","lista","Comuna o corregimiento de Medellín",COMUNAS,r=>r.municipio==="Medellín"]
   ]},
   {t:"form", titulo:"Su estudio", sub:"Esta encuesta es para estudiantes de pregrado o posgrado.", q:[
-    ["universidad","uno","¿En qué universidad estudia?",["Universidad Nacional de Colombia, sede Medellín","Universidad de Antioquia"]],
+    ["universidad","lista","¿En qué universidad o institución estudia?",UNIVERSIDADES],
+    ["universidad_otra","txt","¿Cuál universidad o institución?",{},r=>r.universidad==="Otra"],
     ["carrera","txt","Carrera o programa",{}],
     ["area_carrera","lista","Área de la carrera",["Ingeniería y arquitectura","Ciencias exactas y naturales","Ciencias de la salud","Economía, administración y contaduría","Ciencias sociales y humanas, derecho","Artes y diseño","Educación","Otra"]],
     ["semestre","num","¿En qué semestre está?",{min:1,max:14}],
@@ -316,7 +328,7 @@ async function enviar(){
   const canciones = via==="spotify" ? lista.canciones.map(c=>({...c,origen:"spotify"}))
      : declaradas.map((d,i)=>({posicion:i+1,id:"",titulo:d.titulo,artistas:d.artista,isrc:"",anadido_en:"",origen:"declarada"}));
   const datos={grupo:CONFIG.grupo, fecha_extraccion:hoy, origen_lista:via, n_canciones:canciones.length, n_megusta_total:via==="spotify"?lista.total:"",
-    respuestas:{...resp, encuestador:ENC||resp.encuestador||"", promedio:da_promedio==="Sí"?resp.promedio:"", tipo_musica_estudio:(resp.tipo_musica_estudio||[]).join("; ")},
+    respuestas:{...resp, universidad:resp.universidad==="Otra"?"Otra: "+(resp.universidad_otra||""):resp.universidad, encuestador:ENC||resp.encuestador||"", promedio:da_promedio==="Sí"?resp.promedio:"", tipo_musica_estudio:(resp.tipo_musica_estudio||[]).join("; ")},
     canciones, consentimiento:{nombre, firma_png:firma, fecha:hoy}};
   const est=$("#estado"), b=$("#sig"); b.disabled=true; est.textContent="Enviando…";
   if(!CONFIG.endpoint){ await new Promise(r=>setTimeout(r,600)); enviado=CONFIG.grupo+"-P00"; console.log("Vista de prueba, datos:",datos); }
