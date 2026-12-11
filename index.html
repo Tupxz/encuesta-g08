@@ -129,7 +129,7 @@ const PASOS = [
     ["semestre","num","¿En qué semestre está?",{min:1,max:14}],
     ["horas_estudio","num","Fuera de clase, ¿cuántas horas estudia en una semana normal?",{min:0,max:100}],
     ["da_promedio","uno","¿Nos comparte su promedio acumulado?",["Sí","Prefiere no responder"],null,"two"],
-    ["promedio","num","Promedio acumulado (de 0 a 5, por ejemplo 3.8)",{min:0,max:5,dec:true},r=>r.da_promedio==="Sí"],
+    ["promedio","num","Promedio acumulado (de 0 a 5, por ejemplo 3,8)",{min:0,max:5,dec:true},r=>r.da_promedio==="Sí"],
     ["trabaja","uno","Además de estudiar, ¿trabaja actualmente?",["Sí","No"],null,"two"]
   ]},
   {t:"form", titulo:"La música y usted", sub:"Cuatro preguntas cortas sobre cómo escucha música.", q:[
@@ -192,7 +192,9 @@ function pregunta([id,tipo,lab,op,cond,cls]){
   } else if(tipo==="lista"){
     inner=`<select id="${id}"><option value="">Seleccione…</option>${op.map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
   } else if(tipo==="num"){
-    inner=`<input id="${id}" type="number" inputmode="${op.dec?"decimal":"numeric"}" step="${op.dec?"0.01":"1"}" min="${op.min}" max="${op.max}" value="${esc(v)}">`;
+    // Con decimales se usa un campo de texto con teclado decimal: así se acepta "3,8" (coma) y "3.8" (punto).
+    inner=op.dec ? `<input id="${id}" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej.: 3,8" value="${esc(v)}">`
+      : `<input id="${id}" type="number" inputmode="numeric" step="1" min="${op.min}" max="${op.max}" value="${esc(v)}">`;
   } else if(tipo==="area"){ inner=`<textarea id="${id}">${esc(v)}</textarea>`;
   } else inner=`<input id="${id}" type="text" autocomplete="off" value="${esc(v)}">`;
   return `<div class="q${hid}" data-q="${id}"><${tipo==="uno"||tipo==="varios"?"div class=\"lab\"":"label for=\""+id+"\""}>${esc(lab)}</${tipo==="uno"||tipo==="varios"?"div":"label"}>${inner}<div class="err">Falta esta respuesta.</div></div>`;
@@ -206,7 +208,7 @@ function leerForm(p){
     else if(tipo==="varios") v=[...box.querySelectorAll("input:checked")].map(x=>x.value);
     else v=box.querySelector("input,select,textarea").value.trim();
     let bien = tipo==="varios"? v.length>0 : v!=="" || (op&&op.opcional);
-    if(tipo==="num"&&v!==""){const n=Number(v.replace(",","."));v=n;bien=!isNaN(n)&&n>=op.min&&n<=op.max&&(op.dec||Number.isInteger(n));
+    if(tipo==="num"&&v!==""){const n=/^\d+([.,]\d+)?$/.test(v)?Number(v.replace(",",".")):NaN;v=n;bien=!isNaN(n)&&n>=op.min&&n<=op.max&&(op.dec||Number.isInteger(n));
       box.querySelector(".err").textContent=bien?"":`Escriba un número entre ${op.min} y ${op.max}.`}
     box.classList.toggle("bad",!bien); if(!bien)ok=false; R[id]=v;
   }
