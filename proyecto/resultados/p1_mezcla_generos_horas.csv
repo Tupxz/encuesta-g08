@@ -1,0 +1,61 @@
+horas_estudio_grupo,genero,prop,n,grupo
+0–6 h,Electrónica y dance,0.02222222222222222,11,"0–6 h
+(n = 11)"
+0–6 h,Instrumental clásica y jazz,0.002457002457002457,11,"0–6 h
+(n = 11)"
+0–6 h,Otro,0.006743256743256743,11,"0–6 h
+(n = 11)"
+0–6 h,Pop,0.2628603136890782,11,"0–6 h
+(n = 11)"
+0–6 h,R&B soul y afro,0.015944411105701425,11,"0–6 h
+(n = 11)"
+0–6 h,Rap y trap,0.14638683529414118,11,"0–6 h
+(n = 11)"
+0–6 h,Regional y popular,0.06904596904596905,11,"0–6 h
+(n = 11)"
+0–6 h,Reguetón y urbano latino,0.2303450543919752,11,"0–6 h
+(n = 11)"
+0–6 h,Rock y alternativo,0.1460191457258906,11,"0–6 h
+(n = 11)"
+0–6 h,Salsa y tropical,0.09797578932476293,11,"0–6 h
+(n = 11)"
+7–15 h,Electrónica y dance,0.012624047714514836,12,"7–15 h
+(n = 12)"
+7–15 h,Instrumental clásica y jazz,0.0353655839231547,12,"7–15 h
+(n = 12)"
+7–15 h,Otro,0.007212752525252525,12,"7–15 h
+(n = 12)"
+7–15 h,Pop,0.30181701438870817,12,"7–15 h
+(n = 12)"
+7–15 h,R&B soul y afro,0.007644506235254465,12,"7–15 h
+(n = 12)"
+7–15 h,Rap y trap,0.13991152633586812,12,"7–15 h
+(n = 12)"
+7–15 h,Regional y popular,0.03207406972731795,12,"7–15 h
+(n = 12)"
+7–15 h,Reguetón y urbano latino,0.14048087972439077,12,"7–15 h
+(n = 12)"
+7–15 h,Rock y alternativo,0.12696973056874863,12,"7–15 h
+(n = 12)"
+7–15 h,Salsa y tropical,0.19589988885678977,12,"7–15 h
+(n = 12)"
+16 h o más,Electrónica y dance,0.07700610827545812,10,"16 h o más
+(n = 10)"
+16 h o más,Instrumental clásica y jazz,0.011728778467908901,10,"16 h o más
+(n = 10)"
+16 h o más,Otro,0.0387831653163461,10,"16 h o más
+(n = 10)"
+16 h o más,Pop,0.1671956636366382,10,"16 h o más
+(n = 10)"
+16 h o más,R&B soul y afro,0.010275689223057643,10,"16 h o más
+(n = 10)"
+16 h o más,Rap y trap,0.12112315765566539,10,"16 h o más
+(n = 10)"
+16 h o más,Regional y popular,0.08411906791702188,10,"16 h o más
+(n = 10)"
+16 h o más,Reguetón y urbano latino,0.2753294667280399,10,"16 h o más
+(n = 10)"
+16 h o más,Rock y alternativo,0.1703735543323644,10,"16 h o más
+(n = 10)"
+16 h o más,Salsa y tropical,0.04406534844749947,10,"16 h o más
+(n = 10)"

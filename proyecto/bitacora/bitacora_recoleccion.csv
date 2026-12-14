@@ -1,0 +1,39 @@
+codigo,fecha_envio,encuestador,via,n_canciones,motivo,incluida
+G08-P01,2026-12-01 00:12:44,Santiago Tupaz Ramírez,spotify,50,Prueba de un integrante del grupo (Santiago); los integrantes no cuentan,FALSE
+G08-P02,2026-12-01 00:13:10,Santiago Tupaz Ramírez,spotify,50,Prueba de un integrante del grupo (Santiago); los integrantes no cuentan,FALSE
+G08-P03,2026-12-01 00:23:03,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P04,2026-12-07 15:06:43,Santiago Tupaz Ramírez,spotify,50,Duplicado exacto de G08-P03 (mismas respuestas y mismas 50 canciones),FALSE
+G08-P05,2026-12-07 15:18:07,Joseph Tomas López Ramírez,spotify,50,,TRUE
+G08-P06,2026-12-07 15:37:49,Joseph Tomas López Ramírez,declarada,30,,TRUE
+G08-P07,2026-12-08 12:45:11,Joseph Tomas López Ramírez,declarada,30,,TRUE
+G08-P08,2026-12-08 13:12:52,Joseph Tomas López Ramírez,spotify,50,,TRUE
+G08-P09,2026-12-08 16:21:46,Joseph Tomas López Ramírez,spotify,50,,TRUE
+G08-P10,2026-12-08 17:46:22,Valeria Mariam Pérez Gil,spotify,40,,TRUE
+G08-P11,2026-12-08 17:50:33,Valeria Mariam Pérez Gil,spotify,50,,TRUE
+G08-P12,2026-12-08 19:48:43,Jerónimo Martinez Giraldo,spotify,50,,TRUE
+G08-P13,2026-12-09 14:44:41,Joseph Tomas López Ramírez,declarada,30,,TRUE
+G08-P14,2026-12-11 10:30:06,Jerónimo Martinez Giraldo,spotify,50,,TRUE
+G08-P15,2026-12-11 10:34:01,Jerónimo Martinez Giraldo,spotify,50,,TRUE
+G08-P16,2026-12-11 10:55:25,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P17,2026-12-11 11:04:09,Jerónimo Martinez Giraldo,declarada,30,,TRUE
+G08-P18,2026-12-11 11:12:01,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P19,2026-12-11 11:14:28,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P20,2026-12-11 11:22:11,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P21,2026-12-11 12:11:56,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P22,2026-12-11 13:36:11,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P23,2026-12-11 15:15:33,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P24,2026-12-11 16:27:12,Joseph Tomas López Ramírez,declarada,30,,TRUE
+G08-P25,2026-12-11 22:29:42,Santiago Tupaz Ramírez,declarada,30,,TRUE
+G08-P26,2026-12-12 14:09:26,Jerónimo Martinez Giraldo,declarada,30,No es estudiante de educación superior (colegio; carrera 'Ninguna'),FALSE
+G08-P27,2026-12-12 15:01:47,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P28,2026-12-12 15:55:53,Valeria Mariam Pérez Gil,spotify,50,,TRUE
+G08-P29,2026-12-13 12:55:34,Valeria Mariam Pérez Gil,spotify,50,,TRUE
+G08-P30,2026-12-13 19:16:42,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P31,2026-12-13 21:02:27,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P32,2026-12-13 21:12:40,Santiago Tupaz Ramírez,declarada,30,,TRUE
+G08-P33,2026-12-13 21:15:54,Santiago Tupaz Ramírez,declarada,30,Respuesta no confiable: carrera inventada; la persona lo reconoció,FALSE
+G08-P34,2026-12-13 21:20:57,Santiago Tupaz Ramírez,declarada,30,,TRUE
+G08-P35,2026-12-13 21:23:49,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P36,2026-12-13 21:25:51,Santiago Tupaz Ramírez,spotify,50,,TRUE
+G08-P37,2026-12-13 21:26:39,Santiago Tupaz Ramírez,declarada,30,,TRUE
+G08-P38,2026-12-14 11:16:40,Santiago Tupaz Ramírez,declarada,30,,TRUE

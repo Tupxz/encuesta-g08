@@ -1,0 +1,8 @@
+# Respuestas de la encuesta y tablas por persona: no se publican
+datos/encuesta/*.csv
+datos/limpios/
+resultados/atipicos_encuesta.csv
+consentimientos/
+.DS_Store
+.Rhistory
+.Rproj.user/

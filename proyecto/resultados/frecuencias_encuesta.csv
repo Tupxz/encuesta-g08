@@ -1,0 +1,39 @@
+valor,n,variable,prop
+Hombre,20,sexo,0.6060606060606061
+Mujer,13,sexo,0.3939393939393939
+1,1,estrato,0.030303030303030304
+2,4,estrato,0.12121212121212122
+3,15,estrato,0.45454545454545453
+4,7,estrato,0.21212121212121213
+5,4,estrato,0.12121212121212122
+6,2,estrato,0.06060606060606061
+Entre 1 y 2,5,ingreso_hogar,0.15151515151515152
+Entre 2 y 4,6,ingreso_hogar,0.18181818181818182
+Entre 4 y 6,8,ingreso_hogar,0.24242424242424243
+Menos de 1,1,ingreso_hogar,0.030303030303030304
+Más de 6,10,ingreso_hogar,0.30303030303030304
+Prefiere no responder,3,ingreso_hogar,0.09090909090909091
+Posgrado,9,nivel_educativo_padres,0.2727272727272727
+Secundaria (bachillerato),2,nivel_educativo_padres,0.06060606060606061
+Técnico o tecnológico,9,nivel_educativo_padres,0.2727272727272727
+Universitario,13,nivel_educativo_padres,0.3939393939393939
+EAFIT,9,universidad_corta,0.2727272727272727
+Otras,9,universidad_corta,0.2727272727272727
+UNAL,10,universidad_corta,0.30303030303030304
+UdeA,5,universidad_corta,0.15151515151515152
+Artes y diseño,1,area_carrera,0.030303030303030304
+Ciencias de la salud,2,area_carrera,0.06060606060606061
+Ciencias exactas y naturales,3,area_carrera,0.09090909090909091
+"Economía, administración y contaduría",18,area_carrera,0.5454545454545454
+Ingeniería y arquitectura,9,area_carrera,0.2727272727272727
+No,26,trabaja,0.7878787878787878
+Sí,7,trabaja,0.21212121212121213
+Gratuita,2,cuenta_spotify,0.06060606060606061
+No usa Spotify,4,cuenta_spotify,0.12121212121212122
+Premium,27,cuenta_spotify,0.8181818181818182
+Entre 1 y 3,11,horas_musica,0.3333333333333333
+Menos de 1,6,horas_musica,0.18181818181818182
+Más de 3,16,horas_musica,0.48484848484848486
+A veces,8,musica_al_estudiar,0.24242424242424243
+Nunca,7,musica_al_estudiar,0.21212121212121213
+Siempre o casi siempre,18,musica_al_estudiar,0.5454545454545454
