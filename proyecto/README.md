@@ -24,16 +24,15 @@ EDAED_G08/
 ├── resultados/               figuras (figuras/), cifras del póster (cifras.csv) y tablas de apoyo
 ├── reporte/                  analisis_paso_a_paso.qmd y .html: todo el análisis explicado paso a paso
 ├── bitacora/                 bitacora_recoleccion.csv + bitacora.md (preguntas fechadas y decisiones)
-└── poster/                   poster.html, poster.pdf (90 × 120 cm), textos_poster.R, qr_repositorio.png
+├── poster/                   poster.html, poster.pdf (90 × 120 cm), textos_poster.R, qr_repositorio.png
+└── consentimientos/          un PDF firmado por persona (tienen nombres: no se publican)
 ```
 
-Los consentimientos firmados van en una carpeta aparte (`consentimientos/`), fuera de este proyecto, porque tienen nombres.
-
-> **En este repositorio** no están las respuestas de la encuesta (`datos/encuesta/*.csv`) ni las tablas por persona (`datos/limpios/`), porque son datos de personas. Sí están el código, los JSON crudos de las API, la codificación del grupo, los resultados agregados, la bitácora, el documento paso a paso y el póster. El proyecto completo se entregó en UNVirtual como `EDAED_G08.zip`.
+> **En este repositorio** no están las respuestas de la encuesta (`datos/encuesta/*.csv`), las tablas por persona (`datos/limpios/`) ni los consentimientos, porque son datos de personas. Sí están el código, los JSON crudos de las API, la codificación del grupo, los resultados agregados, la bitácora, el documento paso a paso y el póster. El proyecto completo se entregó en UNVirtual como `EDAED_G08.zip`.
 
 ## Cómo reproducir
 
-1. Abrir la carpeta `EDAED_G08` en Positron o RStudio.
+1. Descomprimir el zip y abrir la carpeta `EDAED_G08` (la que tiene `correr_todo.R`) en Positron o RStudio.
 2. Instalar los paquetes una vez:
    `install.packages(c("here", "dplyr", "tidyr", "readr", "stringr", "purrr", "jsonlite", "httr2", "ggplot2", "patchwork", "scales", "forcats", "ggrepel", "base64enc"))`
 3. Ejecutar `source("correr_todo.R")`. Corre los guiones 01, 03, 04, 05 y 06 a partir de los JSON guardados en `datos/raw/`, **sin internet**, y regenera todas las tablas, las figuras, `resultados/cifras.csv` y `poster/poster.html`.
