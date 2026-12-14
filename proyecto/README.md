@@ -22,13 +22,14 @@ EDAED_G08/
 │   ├── codificacion/         codificación del grupo: idioma de cada canción y mapa de géneros
 │   └── limpios/              tablas que generan los guiones (canción y persona)
 ├── resultados/               figuras (figuras/), cifras del póster (cifras.csv) y tablas de apoyo
+├── reporte/                  analisis_paso_a_paso.qmd y .html: todo el análisis explicado paso a paso
 ├── bitacora/                 bitacora_recoleccion.csv + bitacora.md (preguntas fechadas y decisiones)
 └── poster/                   poster.html, poster.pdf (90 × 120 cm), textos_poster.R, qr_repositorio.png
 ```
 
 Los consentimientos firmados van en una carpeta aparte (`consentimientos/`), fuera de este proyecto, porque tienen nombres.
 
-> **En este repositorio** no están las respuestas de la encuesta (`datos/encuesta/*.csv`) ni las tablas por persona (`datos/limpios/`), porque son datos de personas. Sí están el código, los JSON crudos de las API, la codificación del grupo, los resultados agregados, la bitácora y el póster. El proyecto completo se entregó en UNVirtual como `EDAED_G08.zip`.
+> **En este repositorio** no están las respuestas de la encuesta (`datos/encuesta/*.csv`) ni las tablas por persona (`datos/limpios/`), porque son datos de personas. Sí están el código, los JSON crudos de las API, la codificación del grupo, los resultados agregados, la bitácora, el documento paso a paso y el póster. El proyecto completo se entregó en UNVirtual como `EDAED_G08.zip`.
 
 ## Cómo reproducir
 
@@ -36,7 +37,8 @@ Los consentimientos firmados van en una carpeta aparte (`consentimientos/`), fue
 2. Instalar los paquetes una vez:
    `install.packages(c("here", "dplyr", "tidyr", "readr", "stringr", "purrr", "jsonlite", "httr2", "ggplot2", "patchwork", "scales", "forcats", "ggrepel", "base64enc"))`
 3. Ejecutar `source("correr_todo.R")`. Corre los guiones 01, 03, 04, 05 y 06 a partir de los JSON guardados en `datos/raw/`, **sin internet**, y regenera todas las tablas, las figuras, `resultados/cifras.csv` y `poster/poster.html`.
-4. PDF del póster: abrir `poster/poster.html` en Chrome → Imprimir → Guardar como PDF, márgenes "Ninguno" y "Gráficos de fondo" activado. El tamaño de 90 × 120 cm viene definido en la página.
+4. Documento paso a paso: `quarto render reporte/analisis_paso_a_paso.qmd` (o el botón Render en Positron). Lee lo que generan los guiones; no usa internet.
+5. PDF del póster: abrir `poster/poster.html` en Chrome → Imprimir → Guardar como PDF, márgenes "Ninguno" y "Gráficos de fondo" activado. El tamaño de 90 × 120 cm viene definido en la página.
 
 `R/02_descargar_apis.R` solo hace falta para volver a pedir los datos a las API. Si un JSON ya existe, no lo vuelve a pedir. Hace pausas entre llamadas (`req_throttle`): MusicBrainz admite como máximo una consulta por segundo.
 

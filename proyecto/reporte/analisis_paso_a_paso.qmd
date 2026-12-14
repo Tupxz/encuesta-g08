@@ -1,0 +1,340 @@
+---
+title: "¿Qué música guarda quien estudia más y saca mejores notas?"
+subtitle: "Análisis paso a paso · Trabajo final · Grupo G08"
+author: "Jerónimo Martinez Giraldo, Joseph Tomas López Ramírez, Valeria Mariam Pérez Gil y Santiago Tupaz Ramírez"
+date: "14 de diciembre de 2026"
+lang: es
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    code-fold: true
+    code-summary: "Ver código"
+    embed-resources: true
+    theme: cosmo
+    fig-align: center
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: preparar
+#| include: false
+# Este documento no vuelve a pedir nada a internet: lee lo que generan los guiones
+# R/01 a R/05 (correr_todo.R) y lo comenta paso a paso.
+source(here::here("R", "00_configuracion.R"))
+knitr::opts_chunk$set(fig.width = 8, out.width = "85%")
+cif <- read_csv(file.path(ruta_result, "cifras.csv"), show_col_types = FALSE)
+c_ <- function(x) cif$valor[cif$cifra == x]
+n_ <- function(x, d = 2) format(round(as.numeric(c_(x)), d), decimal.mark = ",", nsmall = d)
+p_ <- function(x) paste0(round(100 * as.numeric(c_(x))), " %")
+tabla <- function(d, ...) knitr::kable(d, format.args = list(decimal.mark = ",", big.mark = "."), ...)
+personas  <- read_csv(file.path(ruta_limpios, "personas.csv"), show_col_types = FALSE)
+metricas  <- read_csv(file.path(ruta_limpios, "canciones_metricas.csv"), show_col_types = FALSE)
+bitacora  <- read_csv(here("bitacora", "bitacora_recoleccion.csv"), show_col_types = FALSE)
+fig <- function(f) knitr::include_graphics(file.path(ruta_figs, f))
+mostrar_codigo <- function(archivo, desde, hasta) cat(readLines(here("R", archivo))[desde:hasta], sep = "\n")
+```
+
+# Las preguntas
+
+Las registramos el 2 de diciembre de 2026, antes de la primera encuesta.
+
+- **General:** ¿qué música guarda quien estudia más y saca mejores notas?
+- **P1.** ¿Cambia la mezcla de géneros según las horas de estudio a la semana?
+- **P2.** ¿Quienes tienen mayor promedio guardan música más instrumental, con menos voz hablada o de menor energía?
+- **P3.** ¿La diversidad de géneros (índice de Shannon con 30 canciones) se relaciona con el promedio? ¿Cambia por área de la carrera?
+- **P4.** ¿Cambian esas relaciones entre quienes trabajan y quienes solo estudian?
+
+El 8 de diciembre ampliamos la población de "UNAL y UdeA" a estudiantes de cualquier institución del Valle de Aburrá, porque varios encuestados eran de otras universidades. Las preguntas no cambiaron.
+
+# Recolección
+
+Cada persona respondió una encuesta web propia (página en GitHub Pages que guarda en Google Sheets): consentimiento firmado, cuestionario y lista de canciones. Si usaba Spotify, exportaba sus "Me gusta" con Exportify en su celular y la página se quedaba con las 50 más recientes; si no, escribía sus 30 canciones favoritas.
+
+El reclutamiento no fue aleatorio: amigos, compañeros y familiares de los integrantes, con un enlace por encuestador.
+
+```{r}
+#| label: envios
+bitacora |> count(encuestador, incluida) |>
+  pivot_wider(names_from = incluida, values_from = n, values_fill = 0) |>
+  rename(Encuestador = encuestador, Excluidas = `FALSE`, Válidas = `TRUE`) |>
+  tabla(caption = "Envíos por encuestador")
+```
+
+# Limpieza de la muestra
+
+Llegaron `r nrow(bitacora)` envíos. Excluimos 5:
+
+```{r}
+#| label: excluidas
+excluidas |> rename(Código = codigo, Motivo = motivo) |> tabla()
+```
+
+Quedan **`r c_("n_personas")` personas**: `r c_("n_unal")` de la UNAL (el máximo permitido), `r c_("n_spotify")` con lista de Spotify y `r c_("n_declarada")` con lista declarada. Además corregimos:
+
+- **G08-P14** tenía 100 canciones: alguien borró una fila de la hoja y el script repitió el código. Usamos sus 50.
+- "Integrante 2" e "Integrante 3" son Joseph y Valeria (enlaces viejos).
+- 11 universitarios marcaron "Secundaria" o "Técnico" como nivel educativo, aunque la pregunta decía "terminado o en curso". Los pasamos a "Universitario".
+
+```{r}
+#| label: codigo-limpieza
+#| echo: true
+#| eval: false
+#| code-summary: "Ver código de las exclusiones (R/00_configuracion.R)"
+excluidas <- tribble(
+  ~codigo,    ~motivo,
+  "G08-P01",  "Prueba de un integrante del grupo (Santiago); los integrantes no cuentan",
+  "G08-P02",  "Prueba de un integrante del grupo (Santiago); los integrantes no cuentan",
+  "G08-P04",  "Duplicado exacto de G08-P03 (mismas respuestas y mismas 50 canciones)",
+  "G08-P26",  "No es estudiante de educación superior (colegio; carrera 'Ninguna')",
+  "G08-P33",  "Respuesta no confiable: carrera inventada; la persona lo reconoció"
+)
+```
+
+# Métricas de las canciones
+
+`R/02_descargar_apis.R` consulta tres fuentes con `httr2`, con pausas entre llamadas, y guarda cada respuesta en `datos/raw/` sin editarla:
+
+| Fuente | Qué aporta | Cómo se busca |
+|---|---|---|
+| ReccoBeats | Acústica, bailabilidad, energía, instrumentalidad, en vivo, volumen, voz hablada, tempo, valencia | ID de Spotify, en lotes de 40 |
+| Deezer | Popularidad (rank), fecha de lanzamiento, contenido explícito | ISRC; las declaradas, por título y artista |
+| MusicBrainz | Etiquetas (género) y país del artista principal | Nombre del artista |
+| Grupo | Idioma | Codificación en `datos/codificacion/idioma.csv` |
+
+```{r}
+#| label: codigo-api
+#| echo: true
+#| eval: false
+#| code-summary: "Ver código: así se pide ReccoBeats (R/02_descargar_apis.R)"
+url <- paste0("https://api.reccobeats.com/v1/audio-features?ids=",
+              paste(lotes[[i]], collapse = ","))
+guardar_crudo(pedir(url, tasa = 2), archivo)   # pedir() usa req_throttle() y req_retry()
+```
+
+```{r}
+#| label: completitud
+read_csv(file.path(ruta_result, "completitud_fuentes.csv"), show_col_types = FALSE) |>
+  mutate(across(-c(origen_lista, n), \(x) paste0(round(100 * x), " %"))) |>
+  rename(Lista = origen_lista, Canciones = n) |>
+  tabla(caption = "Porcentaje de canciones con dato en cada fuente")
+```
+
+Lo importante de esta tabla: **las listas declaradas no tienen rasgos de ReccoBeats**, porque no tienen ID de Spotify. Por eso todo lo que usa rasgos de audio se calcula solo con las `r c_("n_personas_rasgos")` personas de Spotify. Lo que falta queda faltante; no lo rellenamos a mano.
+
+Para el género, MusicBrainz no clasifica canciones sino artistas, con etiquetas que ponen los usuarios. Tomamos la etiqueta con más votos del artista principal y la agrupamos en 9 géneros amplios (`datos/codificacion/generos_mapa.csv`).
+
+# Calidad de los datos
+
+- `r c_("n_canciones_repetidas")` canciones aparecen en dos o más listas. La más repetida es "Deseándote", de Frankie Ruiz, en 3 listas.
+- `r c_("n_duplicados_internos")` canciones aparecen dos veces en la misma lista (mismo ISRC con distinto ID de Spotify).
+- Horas de estudio atípicas (regla de 1,5 RIC): `r c_("atipicos_horas")`. Las conservamos, porque no sabemos si son errores, y usamos medidas robustas (mediana y Spearman).
+- `r c_("n_sin_promedio")` personas no dieron su promedio. No lo imputamos: los análisis con promedio usan solo a quienes lo dieron.
+
+# Descripción univariada
+
+## Quiénes respondieron
+
+```{r}
+#| label: fig-u2
+#| fig-cap: "Variables de la encuesta."
+fig("u2_encuesta_barras.png")
+```
+
+```{r}
+#| label: numericas
+read_csv(file.path(ruta_result, "resumen_numericas_encuesta.csv"), show_col_types = FALSE) |>
+  pivot_wider(names_from = medida, values_from = value) |>
+  mutate(variable = recode(variable, edad = "Edad", semestre = "Semestre",
+                           horas_estudio = "Horas de estudio a la semana", promedio = "Promedio")) |>
+  tabla(digits = 2, caption = "Variables numéricas de la encuesta")
+```
+
+La muestra es joven (18 a 24 años), sobre todo de Economía y Administración (`r c_("n_economia")` de `r c_("n_personas")`) y de estrato 3 a 5 (`r c_("n_estrato_3_5")`). Las horas de estudio son muy asimétricas: la mediana es `r c_("horas_mediana")` h, pero dos personas dicen 56 y 72 h. Por eso la media (14 h) no sirve para resumirlas.
+
+## Rasgos de audio
+
+```{r}
+#| label: fig-u1
+#| fig-cap: "Distribución de los rasgos de audio, una canción por observación."
+fig("u1_rasgos_histogramas.png")
+```
+
+```{r}
+#| label: rasgos
+read_csv(file.path(ruta_result, "resumen_rasgos_canciones.csv"), show_col_types = FALSE) |>
+  tabla(digits = 3, caption = "Rasgos de audio a nivel canción")
+```
+
+**Qué se ve:** casi todas las canciones tienen letra. La instrumentalidad tiene mediana prácticamente 0 y asimetría de 4,45; lo mismo pasa con la voz hablada y "en vivo". En esos rasgos la media engaña, así que comparamos con Spearman, que usa rangos. Energía y bailabilidad son altas (medianas cercanas a 0,67): son listas para escuchar, no de fondo.
+
+# Variabilidad dentro de cada persona
+
+Antes de comparar personas hay que saber si la media de una lista describe bien a quien la guarda. Para eso calculamos la **correlación intraclase (ICC)**: qué parte de la variación entre canciones se debe a la persona. Con la fórmula de **Spearman-Brown** vemos qué tan fiable es la media con 30 y con 50 canciones.
+
+```{r}
+#| label: codigo-icc
+#| echo: true
+#| eval: false
+#| code-summary: "Ver código del ICC y Spearman-Brown (R/04_tabla_personas.R)"
+icc1 <- function(y, g) {                       # ANOVA de una vía, grupos de tamaño distinto
+  a <- anova(lm(y ~ factor(g))); msb <- a[1, "Mean Sq"]; msw <- a[2, "Mean Sq"]
+  n_i <- table(g); N <- sum(n_i); k <- length(n_i)
+  k0 <- (N - sum(n_i^2) / N) / (k - 1)
+  (msb - msw) / (msb + (k0 - 1) * msw)
+}
+spearman_brown <- function(r, k) k * r / (1 + (k - 1) * r)
+```
+
+```{r}
+#| label: fig-icc
+#| fig-cap: "ICC y fiabilidad de la media con 30 y 50 canciones."
+fig("f6_icc_fiabilidad.png")
+```
+
+**Qué se ve:** una sola canción dice poco de la persona (el ICC más alto es `r n_("icc_max")`, en `r c_("icc_max_rasgo")`). Pero al promediar 30 canciones la fiabilidad pasa de 0,7 en `r c_("n_fiab30_07")` de 9 rasgos. Instrumentalidad (`r n_("fiab30_instr")`) y tempo (`r n_("fiab30_tempo")`) quedan por debajo: sus resultados hay que leerlos con más cuidado.
+
+```{r}
+#| label: m30-50
+read_csv(file.path(ruta_result, "medias_30_vs_50.csv"), show_col_types = FALSE) |>
+  mutate(rasgo = recode(rasgo, acousticness = "Acústica", danceability = "Bailabilidad", energy = "Energía",
+                        instrumentalness = "Instrumentalidad", liveness = "En vivo", loudness = "Volumen (dB)",
+                        speechiness = "Voz hablada", tempo = "Tempo (BPM)", valence = "Valencia")) |>
+  tabla(digits = 2, col.names = c("Rasgo", "Personas", "Correlación media 30 vs. 50", "Diferencia media absoluta"),
+        caption = "Listas de Spotify: media con las primeras 30 canciones frente a las 50")
+```
+
+La media con las primeras 30 canciones se parece mucho a la de las 50 (correlaciones de `r n_("cor_30_50_min")` o más). Por eso es razonable comparar listas de 30 y de 50 y calcular la diversidad con 30 canciones (rarefacción).
+
+# Pregunta 1: géneros y horas de estudio
+
+```{r}
+#| label: fig-p1
+#| fig-cap: "Proporción media de cada género según las horas de estudio a la semana."
+fig("f1_generos_horas.png")
+```
+
+```{r}
+#| label: p1-rho
+read_csv(file.path(ruta_result, "p1_spearman_horas_generos.csv"), show_col_types = FALSE) |>
+  select(Género = genero, rho, n, p) |>
+  tabla(digits = 2, caption = "Spearman entre horas de estudio y proporción de cada género (n = 33)")
+```
+
+**Por qué esta gráfica:** las horas son numéricas pero muy asimétricas, así que las agrupamos en tres tramos de tamaño parecido y mostramos la mezcla de géneros con barras apiladas al 100 %. Para no perder información, también calculamos Spearman con las horas sin agrupar.
+
+**Qué se ve:** los géneros cambian poco. Pop y reguetón dominan en los tres grupos. Quien estudia 16 h o más tiene menos pop (`r p_("p1_pop_16")` frente a `r p_("p1_pop_0_6")`) y más reguetón (`r p_("p1_reg_16")`). Las relaciones más claras son débiles: lo instrumental sube con las horas (rho = `r n_("p1_rho_instr")`) y el rap y el trap bajan (rho = `r n_("p1_rho_rap")`).
+
+# Pregunta 2 (y 4): promedio y rasgos de la lista
+
+```{r}
+#| label: fig-p2
+#| fig-cap: "Promedio frente a energía, instrumentalidad y voz hablada (una persona por punto)."
+fig("f2_promedio_rasgos.png")
+```
+
+```{r}
+#| label: p2-rho
+read_csv(file.path(ruta_result, "p2_p4_spearman_promedio_rasgos.csv"), show_col_types = FALSE) |>
+  select(Rasgo = rasgo, Grupo = grupo, rho, n, p) |>
+  tabla(digits = 2, caption = "Spearman entre promedio y rasgos, en total y según si trabaja")
+```
+
+**Por qué esta gráfica:** ambas variables son numéricas, así que usamos dispersión. Spearman en vez de Pearson porque instrumentalidad y voz hablada son muy asimétricas y la muestra es pequeña. La curva LOESS solo guía la vista. El color responde la pregunta 4.
+
+**Qué se ve:** es el patrón más claro del trabajo. Quien tiene mejor promedio guarda música más instrumental (rho = `r n_("p2_rho_instr")`, n = `r c_("p2_n")`). Con energía (`r n_("p2_rho_energia")`) y voz hablada (`r n_("p2_rho_voz")`) no hay relación. Entre quienes solo estudian se mantiene (`r n_("p4_rho_instr_estudia")`, n = `r c_("p4_n_estudia")`). Solo `r c_("p4_n_trabaja")` personas que trabajan tienen rasgos de audio, así que la pregunta 4 no se puede responder con estos datos.
+
+Ojo: la instrumentalidad es justo el rasgo con menor fiabilidad (sección anterior). El patrón existe en esta muestra, pero es frágil.
+
+# Pregunta 3: diversidad y promedio
+
+La diversidad de géneros se mide con el índice de Shannon, H = −Σ pᵢ · ln(pᵢ), donde pᵢ es la proporción de canciones del género i. Como depende de cuántas canciones tenga la lista, para cada persona tomamos 200 submuestras aleatorias de 30 canciones y promediamos (rarefacción, semilla 2026).
+
+```{r}
+#| label: fig-p3
+#| fig-cap: "Diversidad de géneros frente a promedio, por área de la carrera."
+fig("f3_shannon_promedio.png")
+```
+
+```{r}
+#| label: p3-rho
+read_csv(file.path(ruta_result, "p3_spearman_shannon_promedio.csv"), show_col_types = FALSE) |>
+  select(Área = area, rho, n, p) |>
+  tabla(digits = 2, caption = "Spearman entre diversidad y promedio, por área")
+```
+
+**Qué se ve:** las listas más diversas van con promedios un poco más altos (rho = `r n_("p3_rho")`, n = `r c_("p3_n")`). Solo Economía y Administración tiene suficientes personas para mirarla aparte (`r n_("p3_rho_econ")`, n = `r c_("p3_n_econ")`); en las demás áreas hay muy pocos datos. Destaca G08-P08, con el mejor promedio y una lista poco diversa.
+
+# Exploración multivariada: componentes principales
+
+Con las medias de los 9 rasgos de cada persona (estandarizadas) hicimos componentes principales, para ver de qué formas se diferencian las listas.
+
+```{r}
+#| label: fig-pca
+#| fig-cap: "Componentes principales de las medias de los rasgos (una persona por punto)."
+fig("f4_pca.png")
+```
+
+```{r}
+#| label: cargas
+read_csv(file.path(ruta_result, "pca_cargas.csv"), show_col_types = FALSE) |>
+  arrange(desc(abs(PC1))) |> tabla(digits = 2, caption = "Cargas de los dos primeros componentes")
+```
+
+**Qué se ve:** el CP1 (`r p_("pca_var_pc1")` de la variación) opone listas acústicas a listas enérgicas y fuertes. El CP2 (`r p_("pca_var_pc2")`) opone listas alegres y bailables a listas instrumentales y rápidas. Las horas de estudio (color) no forman grupos: no hay "música de quien estudia mucho" en estos dos ejes. G08-P20 (una lista muy acústica) y G08-P31 (la más instrumental) quedan en los extremos.
+
+# Spotify frente a declaradas
+
+```{r}
+#| label: fig-origen
+#| fig-cap: "Comparación de las listas de Spotify y las declaradas (una persona por punto)."
+fig("f5_spotify_vs_declarada.png")
+```
+
+```{r}
+#| label: origen
+read_csv(file.path(ruta_result, "spotify_vs_declarada.csv"), show_col_types = FALSE) |>
+  pivot_wider(names_from = origen_lista, values_from = c(n, mediana)) |>
+  tabla(digits = 2, caption = "Medianas por tipo de lista")
+```
+
+**Qué se ve:** las dos vías no son equivalentes. Las listas declaradas son más viejas (mediana de `r n_("antig_declarada", 0)` años frente a `r n_("antig_spotify", 0)`) y más populares en Deezer. Quien escribe sus favoritas recuerda clásicos; los "Me gusta" reflejan lo que escucha ahora. El idioma y el número de artistas distintos casi no cambian.
+
+Una precaución: Deezer a veces da la fecha de una reedición (por ejemplo, "Killer Queen" de Queen aparece como de 2018), así que la diferencia real probablemente es mayor.
+
+# Un caso que se sale
+
+**`r c_("caso_codigo")`** estudia Arquitectura y dice estudiar `r c_("caso_horas")` horas a la semana, la que más, además de trabajar. Si estudiar mucho fuera con música instrumental, su lista lo sería. No lo es: trova latinoamericana (Silvio Rodríguez, Violeta Parra, Mercedes Sosa), rock clásico (Queen, Bowie) y boleros. Es de las listas más viejas (`r n_("caso_antig", 0)` años de antigüedad media; la mediana de todos es `r n_("antig_mediana_todos", 0)`) y la `r c_("caso_rank_shannon")`.ª más diversa.
+
+```{r}
+#| label: caso
+metricas |> filter(codigo == c_("caso_codigo")) |>
+  count(Artista = artista_principal, sort = TRUE) |> slice_head(n = 8) |>
+  tabla(col.names = c("Artista", "Canciones"), caption = "Artistas más repetidos en su lista")
+```
+
+# Conclusiones
+
+- El único patrón moderado: **mejor promedio, lista más instrumental** (rho = `r n_("p2_rho_instr")`).
+- Las horas de estudio y la diversidad muestran tendencias débiles en la misma dirección: algo más instrumental y algo más variado.
+- La vía de la lista (declarada o Spotify) marca diferencias más grandes que las variables académicas.
+- Hipótesis para otro estudio: quien estudia con música instrumental termina guardándola en sus "Me gusta".
+
+# Limitaciones
+
+- `r c_("n_personas")` personas y muestreo por conveniencia: los patrones describen a este grupo; los valores p son solo descriptivos.
+- Rasgos de audio solo para `r c_("n_personas_rasgos")` personas y para `r p_("pct_rasgos_spotify")` de sus canciones.
+- ReccoBeats no es Spotify, y el género es del artista, no de la canción.
+- Semestre, carrera y edad pueden confundir las relaciones.
+- Algunos promedios se redondearon por un fallo del campo decimal antes del 11 de diciembre.
+
+# Información de la sesión
+
+```{r}
+#| label: sesion
+#| code-fold: false
+sessionInfo()
+```
